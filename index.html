@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinançasPro - Gestão Financeira Pessoal</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #3b82f6;
+            --extra: #8b5cf6;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Banner de Alarme */
+        .alarm-banner {
+            background-color: #fef3c7;
+            border-left: 5px solid var(--warning);
+            color: #92400e;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.01); }
+            100% { transform: scale(1); }
+        }
+
+        /* Cartões de Resumo */
+        .balance-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 15px;
+        }
+
+        .balance-card span {
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .balance-card h2 {
+            font-size: 2.2rem;
+            margin: 8px 0;
+            color: var(--text);
+        }
+
+        .initial-balance-box {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .initial-balance-box input {
+            width: 140px;
+            padding: 6px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .grid-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: var(--card);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .stat-box small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+
+        .stat-box strong {
+            font-size: 1rem;
+        }
+
+        .text-green { color: var(--primary-dark); }
+        .text-purple { color: var(--extra); }
+        .text-red { color: var(--danger); }
+
+        /* Navegação por Abas */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+            padding-bottom: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 12px;
+            border: none;
+            background: #e5e7eb;
+            color: var(--text);
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .section {
+            display: none;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h3 {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 8px;
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        button.btn-submit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        button.btn-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        button.btn-extra {
+            background: var(--extra);
+        }
+
+        button.btn-extra:hover {
+            background: #7c3aed;
+        }
+
+        /* Lista de Transações */
+        .transaction-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .badge-entrada { background: var(--primary); }
+        .badge-extra { background: var(--extra); }
+        .badge-saida { background: var(--danger); }
+
+        .btn-del {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-left: 10px;
+        }
+
+        .btn-del:hover { color: var(--danger); }
+
+        /* Provisão Longo Prazo */
+        .projection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .proj-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .proj-card h4 {
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        /* Cards de Ideias */
+        .idea-card {
+            background: #f8fafc;
+            border-left: 4px solid var(--secondary);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .idea-card.invest {
+            border-left-color: var(--primary);
+        }
+
+        .idea-card h4 {
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .idea-card p {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        /* Barra visual simples */
+        .progress-container {
+            width: 100%;
+            background: #e5e7eb;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.4s;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>FinançasPro</h1>
+    <p style="font-size: 0.85rem; opacity: 0.9;">Controlo Mensal, Renda Extra & Futuro</p>
+</header>
+
+<div class="container">
+
+    <!-- Alerta de Lembrete Mensal -->
+    <div id="alarmBanner" class="alarm-banner">
+        <div>
+            <strong>⏰ Lembrete Mensal:</strong> Hoje é dia de fechar o registo financeiro do mês!
+        </div>
+        <button onclick="dismissAlarm()" style="padding: 5px 10px; border:none; border-radius:6px; background:#d97706; color:white; cursor:pointer;">OK</button>
+    </div>
+
+    <!-- Saldo Disponível -->
+    <div class="balance-card">
+        <span>Saldo Disponível Total</span>
+        <h2 id="totalAvailable">0,00 MT</h2>
+        <div class="progress-container" title="Percentagem do orçamento economizado">
+            <div id="savingsBar" class="progress-bar" style="width: 0%;"></div>
+        </div>
+        <small id="savingsRateText" style="color: var(--muted);">Poupança do mês: 0,00 MT (0%)</small>
+
+        <div class="initial-balance-box">
+            <input type="number" id="initialBalanceInput" placeholder="Saldo inicial (MT)">
+            <button onclick="setInitialBalance()" style="padding: 6px 12px; border:none; border-radius:6px; background:var(--secondary); color:white; cursor:pointer;">Definir Saldo Base</button>
+        </div>
+    </div>
+
+    <!-- Resumo Rápido -->
+    <div class="grid-stats">
+        <div class="stat-box">
+            <small>Entradas Fixas</small>
+            <strong id="totalIncome" class="text-green">0 MT</strong>
+        </div>
+        <div class="stat-box">
+            <small>Renda Extra</small>
+            <strong id="totalExtra" class="text-purple">0 MT</strong>
+        </div>
+        <div class="stat-box">
+            <small>Saídas (Gastos)</small>
+            <strong id="totalExpense" class="text-red">0 MT</strong>
+        </div>
+    </div>
+
+    <!-- Abas de Navegação -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('tab-movimentos', this)">💸 Movimentos</button>
+        <button class="tab-btn" onclick="openTab('tab-extra', this)">🚀 Renda Extra</button>
+        <button class="tab-btn" onclick="openTab('tab-provisao', this)">📈 Longo Prazo</button>
+        <button class="tab-btn" onclick="openTab('tab-ideias', this)">💡 Ideias & Investir</button>
+        <button class="tab-btn" onclick="openTab('tab-alarme', this)">⏰ Alarme</button>
+    </div>
+
+    <!-- ABA 1: MOVIMENTOS (ENTRADAS E SAÍDAS) -->
+    <div id="tab-movimentos" class="section active">
+        <h3>Registar Entrada ou Saída do Mês</h3>
+        <div class="form-group">
+            <label>Tipo de Movimento</label>
+            <select id="movType">
+                <option value="entrada">Entrada (Salário / Mesada / Fixo)</option>
+                <option value="saida">Saída (Despesa / Conta / Compra)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Descrição / Categoria</label>
+            <input type="text" id="movDesc" placeholder="Ex: Salário, Alimentação, Transporte, Energia...">
+        </div>
+        <div class="form-group">
+            <label>Valor (MT)</label>
+            <input type="number" id="movAmount" placeholder="0.00" step="0.01">
+        </div>
+        <button class="btn-submit" onclick="addTransaction()">+ Registar Movimento</button>
+
+        <h3 style="margin-top: 25px;">Histórico do Mês</h3>
+        <ul id="transactionList" class="transaction-list"></ul>
+    </div>
+
+    <!-- ABA 2: ÁREA DEDICADA À RENDA EXTRA -->
+    <div id="tab-extra" class="section">
+        <h3>🚀 Área de Renda Extra</h3>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 15px;">
+            Registe aqui todos os ganhos fora do seu salário principal (biscates, vendas, comissões, freelancing). Este valor soma diretamente ao seu saldo e acelera a sua provisão futura!
+        </p>
+        <div class="form-group">
+            <label>Fonte da Renda Extra</label>
+            <input type="text" id="extraDesc" placeholder="Ex: Venda de bolos, Design, Reparação, Uber...">
+        </div>
+        <div class="form-group">
+            <label>Valor Ganho (MT)</label>
+            <input type="number" id="extraAmount" placeholder="0.00" step="0.01">
+        </div>
+        <button class="btn-submit btn-extra" onclick="addExtraIncome()">+ Adicionar Renda Extra</button>
+
+        <h3 style="margin-top: 25px;">Ganhos Extras Registados</h3>
+        <ul id="extraList" class="transaction-list"></ul>
+    </div>
+
+    <!-- ABA 3: PROVISÃO A LONGO PRAZO -->
+    <div id="tab-provisao" class="section">
+        <h3>📈 Provisão de Património a Longo Prazo</h3>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
+            Cálculo baseado na sua economia mensal atual (<strong id="monthlySavingsLabel">0,00 MT/mês</strong>).
+        </p>
+
+        <div class="form-group">
+            <label>Taxa de Rendimento Anual Estimada (% ao ano)</label>
+            <input type="number" id="annualRate" value="10" min="0" max="100" onchange="updateUI()">
+            <small style="color: var(--muted);">Ex: 8% a 14% em Depósitos a Prazo ou Obrigações do Tesouro.</small>
+        </div>
+
+        <div id="projectionContainer" class="projection-grid"></div>
+    </div>
+
+    <!-- ABA 4: IDEIAS DE INVESTIMENTO E RENDA -->
+    <div id="tab-ideias" class="section">
+        <h3>💡 Oportunidades de Investimento</h3>
+        <div class="idea-card invest">
+            <h4>1. Depósitos a Prazo e Obrigações do Tesouro</h4>
+            <p>Baixo risco. Ideal para proteger as suas economias mensais da inflação com juros garantidos pelo banco ou Estado.</p>
+        </div>
+        <div class="idea-card invest">
+            <h4>2. Fundos de Investimento / Bolsa de Valores</h4>
+            <p>Médio/Longo prazo. Comprar ações de empresas sólidas (energia, telecomunicações, banca) para receber dividendos anuais.</p>
+        </div>
+        <div class="idea-card invest">
+            <h4>3. Pequeno Estoque de Revenda Rápida</h4>
+            <p>Investir parte da poupança em produtos de alta procura (acessórios de telemóvel, cosméticos, produtos alimentares não perecíveis).</p>
+        </div>
+
+        <h3 style="margin-top: 20px;">🛠️ Ideias para Gerar Renda Extra</h3>
+        <div class="idea-card">
+            <h4>1. Prestação de Serviços Digitais (Baixo Custo)</h4>
+            <p>Gestão de redes sociais para pequenas lojas locais, criação de cartazes no Canva, tradução ou digitação.</p>
+        </div>
+        <div class="idea-card">
+            <h4>2. Alimentação por Encomenda</h4>
+            <p>Venda de marmitas, salgados, bolos ou sumos naturais no local de trabalho, faculdade ou vizinhança.</p>
+        </div>
+        <div class="idea-card">
+            <h4>3. Intermediação e Vendas (Dropshipping Local)</h4>
+            <p>Divulgar produtos de fornecedores locais no WhatsApp/Facebook e ganhar comissão por cada venda fechada sem precisar de estoque.</p>
+        </div>
+    </div>
+
+    <!-- ABA 5: CONFIGURAÇÃO DE ALARME MENSAL -->
+    <div id="tab-alarme" class="section">
+        <h3>⏰ Alarme de Lembrete Mensal</h3>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 15px;">
+            Configure o dia do mês e a hora em que deseja ser avisado para atualizar os seus registos financeiros.
+        </p>
+
+        <div class="form-group">
+            <label>Dia do Mês para o Lembrete (1 a 31)</label>
+            <input type="number" id="alarmDay" min="1" max="31" value="28">
+        </div>
+
+        <div class="form-group">
+            <label>Hora do Alarme</label>
+            <input type="time" id="alarmTime" value="19:00">
+        </div>
+
+        <button class="btn-submit" onclick="saveAlarmSettings()">Guardar Alarme</button>
+        <button class="btn-submit" style="background: var(--secondary); margin-top: 10px;" onclick="triggerTestAlarm()">🔔 Testar Alarme Agora</button>
+
+        <p id="alarmStatus" style="margin-top: 12px; font-size: 0.85rem; color: var(--primary-dark); font-weight: bold;"></p>
+    </div>
+
+</div>
+
+<script>
+    // Estado da Aplicação carregado do LocalStorage
+    let state = JSON.parse(localStorage.getItem('financasProData')) || {
+        initialBalance: 0,
+        transactions: [],
+        alarm: {
+            day: 28,
+            time: "19:00",
+            dismissedDate: ""
+        }
+    };
+
+    function saveData() {
+        localStorage.setItem('financasProData', JSON.stringify(state));
+        updateUI();
+    }
+
+    function formatMoney(val) {
+        return val.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MT';
+    }
+
+    // Alternar Abas
+    function openTab(tabId, btn) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // Definir Saldo Inicial
+    function setInitialBalance() {
+        const val = parseFloat(document.getElementById('initialBalanceInput').value);
+        if (!isNaN(val)) {
+            state.initialBalance = val;
+            document.getElementById('initialBalanceInput').value = '';
+            saveData();
+        }
+    }
+
+    // Adicionar Entrada ou Saída
+    function addTransaction() {
+        const type = document.getElementById('movType').value;
+        const desc = document.getElementById('movDesc').value.trim();
+        const amount = parseFloat(document.getElementById('movAmount').value);
+
+        if (!desc || isNaN(amount) || amount <= 0) {
+            alert("Por favor, preencha a descrição e um valor válido.");
+            return;
+        }
+
+        state.transactions.unshift({
+            id: Date.now(),
+            type: type,
+            desc: desc,
+            amount: amount,
+            date: new Date().toLocaleDateString('pt-PT')
+        });
+
+        document.getElementById('movDesc').value = '';
+        document.getElementById('movAmount').value = '';
+        saveData();
+    }
+
+    // Adicionar Renda Extra
+    function addExtraIncome() {
+        const desc = document.getElementById('extraDesc').value.trim();
+        const amount = parseFloat(document.getElementById('extraAmount').value);
+
+        if (!desc || isNaN(amount) || amount <= 0) {
+            alert("Por favor, preencha a fonte da renda extra e um valor válido.");
+            return;
+        }
+
+        state.transactions.unshift({
+            id: Date.now(),
+            type: 'extra',
+            desc: desc,
+            amount: amount,
+            date: new Date().toLocaleDateString('pt-PT')
+        });
+
+        document.getElementById('extraDesc').value = '';
+        document.getElementById('extraAmount').value = '';
+        saveData();
+    }
+
+    // Remover Movimento
+    function deleteTransaction(id) {
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        saveData();
+    }
+
+    // Atualizar Interface e Cálculos
+    function updateUI() {
+        let income = 0;
+        let extra = 0;
+        let expense = 0;
+
+        const listEl = document.getElementById('transactionList');
+        const extraListEl = document.getElementById('extraList');
+        listEl.innerHTML = '';
+        extraListEl.innerHTML = '';
+
+        state.transactions.forEach(t => {
+            if (t.type === 'entrada') income += t.amount;
+            if (t.type === 'extra') extra += t.amount;
+            if (t.type === 'saida') expense += t.amount;
+
+            const badgeClass = t.type === 'entrada' ? 'badge-entrada' : (t.type === 'extra' ? 'badge-extra' : 'badge-saida');
+            const badgeLabel = t.type === 'entrada' ? 'Entrada' : (t.type === 'extra' ? 'Renda Extra' : 'Saída');
+            const sign = t.type === 'saida' ? '-' : '+';
+
+            const itemHTML = `
+                <li class="transaction-item">
+                    <div>
+                        <span class="badge ${badgeClass}">${badgeLabel}</span>
+                        <strong style="margin-left:6px;">${t.desc}</strong>
+                        <small style="display:block; color:var(--muted);">${t.date}</small>
+                    </div>
+                    <div>
+                        <strong class="${t.type === 'saida' ? 'text-red' : 'text-green'}">${sign} ${formatMoney(t.amount)}</strong>
+                        <button class="btn-del" onclick="deleteTransaction(${t.id})" title="Apagar">✖</button>
+                    </div>
+                </li>
+            `;
+
+            listEl.innerHTML += itemHTML;
+            if (t.type === 'extra') {
+                extraListEl.innerHTML += itemHTML;
+            }
+        });
+
+        const totalIn = income + extra;
+        const monthlySavings = totalIn - expense;
+        const currentBalance = state.initialBalance + monthlySavings;
+
+        document.getElementById('totalAvailable').innerText = formatMoney(currentBalance);
+        document.getElementById('totalIncome').innerText = formatMoney(income);
+        document.getElementById('totalExtra').innerText = formatMoney(extra);
+        document.getElementById('totalExpense').innerText = formatMoney(expense);
+        document.getElementById('monthlySavingsLabel').innerText = formatMoney(monthlySavings) + '/mês';
+
+        // Barra de poupança
+        let savingsPercent = totalIn > 0 ? Math.max(0, Math.min(100, (monthlySavings / totalIn) * 100)) : 0;
+        document.getElementById('savingsBar').style.width = savingsPercent + '%';
+        document.getElementById('savingsRateText').innerText = `Economia do mês: ${formatMoney(monthlySavings)} (${savingsPercent.toFixed(0)}% das entradas)`;
+
+        renderProjections(monthlySavings);
+    }
+
+    // Cálculo de Provisão a Longo Prazo
+    function renderProjections(monthlySavings) {
+        const container = document.getElementById('projectionContainer');
+        container.innerHTML = '';
+
+        if (monthlySavings <= 0) {
+            container.innerHTML = `<p style="grid-column: 1/-1; color: var(--danger); font-size: 0.9rem;">
+                A sua economia mensal atual está zerada ou negativa. Registe entradas ou reduza saídas para visualizar a projeção de longo prazo.
+            </p>`;
+            return;
+        }
+
+        const annualRate = (parseFloat(document.getElementById('annualRate').value) || 0) / 100;
+        const monthlyRate = Math.pow(1 + annualRate, 1 / 12) - 1;
+        const yearsList = [1, 5, 10, 20];
+
+        yearsList.forEach(years => {
+            const months = years * 12;
+            const savedOnly = monthlySavings * months;
+            let invested = savedOnly;
+
+            if (monthlyRate > 0) {
+                invested = monthlySavings * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+            }
+
+            container.innerHTML += `
+                <div class="proj-card">
+                    <h4>Em ${years} ${years === 1 ? 'Ano' : 'Anos'}</h4>
+                    <small style="color:var(--muted);">Guardado parado:</small>
+                    <p style="font-weight:bold; margin-bottom:6px;">${formatMoney(savedOnly)}</p>
+                    <small style="color:var(--primary-dark);">Investido (${(annualRate*100).toFixed(0)}%/ano):</small>
+                    <p style="font-weight:bold; color:var(--primary-dark); font-size:1.05rem;">${formatMoney(invested)}</p>
+                </div>
+            `;
+        });
+    }
+
+    // Sistema de Alarme e Notificações
+    function saveAlarmSettings() {
+        state.alarm.day = parseInt(document.getElementById('alarmDay').value) || 28;
+        state.alarm.time = document.getElementById('alarmTime').value || "19:00";
+        state.alarm.dismissedDate = "";
+        saveData();
+
+        if ("Notification" in window && Notification.permission !== "granted") {
+            Notification.requestPermission();
+        }
+
+        document.getElementById('alarmStatus').innerText = `✅ Alarme definido para todo dia ${state.alarm.day} às ${state.alarm.time}.`;
+    }
+
+    function playBeep() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.4);
+        } catch (e) {}
+    }
+
+    function triggerTestAlarm() {
+        playBeep();
+        document.getElementById('alarmBanner').style.display = 'flex';
+        if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("FinançasPro - Lembrete Mensal", {
+                body: "Hora de registar as suas entradas, renda extra e saídas do mês!"
+            });
+        }
+    }
+
+    function dismissAlarm() {
+        document.getElementById('alarmBanner').style.display = 'none';
+        state.alarm.dismissedDate = new Date().toDateString();
+        saveData();
+    }
+
+    // Verificar alarme a cada 30 segundos
+    setInterval(() => {
+        const now = new Date();
+        const todayStr = now.toDateString();
+        const currentDay = now.getDate();
+        const currentTime = now.toTimeString().slice(0, 5);
+
+        if (currentDay === state.alarm.day && currentTime === state.alarm.time && state.alarm.dismissedDate !== todayStr) {
+            triggerTestAlarm();
+        }
+    }, 30000);
+
+    // Inicializar campos e interface
+    document.getElementById('alarmDay').value = state.alarm.day;
+    document.getElementById('alarmTime').value = state.alarm.time;
+    document.getElementById('alarmStatus').innerText = `Alarme ativo: Dia ${state.alarm.day} de cada mês às ${state.alarm.time}.`;
+    updateUI();
+</script>
+
+</body>
+</html>
